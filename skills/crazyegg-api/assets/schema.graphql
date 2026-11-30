@@ -16079,6 +16079,12 @@ type SnapshotPermissions {
   "Whether the snapshot has visits or clicks available to view."
   canView: Boolean!
 
+  """
+  Whether a share link would open: needs saved visits, which can trail the live totals while processing
+  catches up. Creating links also needs the sharing capability.
+  """
+  canShare: Boolean!
+
   "Whether the session can edit this snapshot; A/B test variants are excluded."
   canEdit: Boolean!
 
