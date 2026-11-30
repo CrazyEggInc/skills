@@ -2573,7 +2573,7 @@ type RootQueryType {
     "Maximum comparison rows fetched before URL deduplication, default 100; excludes the prepended `All` row."
     limit: Int
 
-    "Ranking settings; always pass both `filterIndex` and `sort`, because requests that omit `order` or `sort` fail."
+    "Ranking settings; omitted ranks by the first filter (`filterIndex` 0) with `sort` defaulting to `DESC`."
     order: TrafficAnalysisUrlsOrder
 
     """
@@ -4581,8 +4581,8 @@ type RootMutationType {
     snapshotId: Int!
 
     """
-    Always pass it: `false` for a capture waiting for its first upload, `true` to reprocess regardless of
-    the current screenshot status. Omitting it fails the request.
+    `true` reprocesses regardless of the current screenshot status; omitted or `false` only queues a
+    capture that is waiting for its first upload.
     """
     recapture: Boolean
   ): String
@@ -5182,14 +5182,14 @@ input TrafficAnalysisUrlsQuery {
 }
 
 """
-Ranking input for `trafficAnalysisUrls`. Supply both fields; the selected filter is prioritized before sorting its
-counts.
+Ranking input for `trafficAnalysisUrls`. The selected filter is prioritized before sorting its counts; omit `sort`
+to sort them descending.
 """
 input TrafficAnalysisUrlsOrder {
   "Zero-based position in `filters` whose rows rank first; use 0 with an empty filter list."
   filterIndex: Int!
 
-  "`ASC` or `DESC` (lowercase also accepted); any other string sorts by descending count."
+  "`ASC` or `DESC` (lowercase also accepted); omitted or any other string sorts by descending count."
   sort: String
 }
 
