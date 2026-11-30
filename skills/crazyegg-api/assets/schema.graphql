@@ -226,6 +226,15 @@ type RootQueryType {
   """
   addonPublishConfirmation("Token from the emailed confirmation link." token: String!): AddonPublishConfirmation!
 
+  "The URL patterns where Crazy Egg must not run on a site, in saved order. Requires the `block-crazyegg` feature."
+  siteBlockRules("Site ID from sites." siteId: Int!): [SiteBlockRule!]!
+
+  """
+  The change behind an emailed confirmation link, for the confirmation page. Reading it never saves anything; use
+  `confirmSiteBlockRulesLink`. Only the member it was sent to can read it.
+  """
+  siteBlockRuleConfirmation("Token from the emailed confirmation link." token: String!): SiteBlockRuleConfirmation!
+
   """
   Returns one accessible site export and its current generation and notification status. Use `aiExports` for
   recent requests or read this operation again after creation; the download URL is null until completion and after
@@ -4130,6 +4139,44 @@ type RootMutationType {
     "`id` from the `CONFIRMATION_REQUIRED` error or `addonPublishConfirmation`."
     confirmationId: String!
   ): AddonPublishConfirmation!
+
+  """
+  Replaces a site's block rules with `rules`, after the acting member confirms the change by email: the change
+  returns a `CONFIRMATION_REQUIRED` error and saves nothing until `confirmSiteBlockRules` or
+  `confirmSiteBlockRulesLink`. An unchanged list returns the rules. Requires tracking options edit access and the
+  `block-crazyegg` feature.
+  """
+  updateSiteBlockRules(
+    "Site ID from sites."
+    siteId: Int!
+
+    "The complete new list, at most 50 rules with distinct patterns."
+    rules: [SiteBlockRuleInput!]!
+  ): [SiteBlockRule!]!
+
+  """
+  Saves a held-back block rules change with the emailed six-digit code (spaces allowed). Three wrong codes lock the
+  confirmation.
+  """
+  confirmSiteBlockRules(
+    "`id` from the `CONFIRMATION_REQUIRED` error or `siteBlockRuleConfirmation`."
+    confirmationId: String!
+
+    "Six-digit code from the email."
+    code: String!
+  ): SiteBlockRuleConfirmation!
+
+  "Saves a held-back block rules change from the emailed link, after the member confirms on its page."
+  confirmSiteBlockRulesLink("Token from the emailed confirmation link." token: String!): SiteBlockRuleConfirmation!
+
+  """
+  Emails a new code and link, replacing the old ones and restarting the 30 minutes; at most once a minute and four
+  sends per confirmation.
+  """
+  resendSiteBlockRulesConfirmation(
+    "`id` from the `CONFIRMATION_REQUIRED` error or `siteBlockRuleConfirmation`."
+    confirmationId: String!
+  ): SiteBlockRuleConfirmation!
 
   """
   Creates a pending site-data export request for a UTC-midnight window of at most 90 days. Generation runs
@@ -16237,6 +16284,61 @@ enum SnapshotAutoExport {
 
   "Every 30 days from the heatmap's start while it runs."
   EVERY_30_DAYS
+}
+
+"What a block rule stops on the URLs its pattern matches."
+enum SiteBlockRuleMode {
+  "Block A/B Tests, Personalization, CTAs and Surveys."
+  PAGE_MODIFICATIONS
+
+  "Block every Crazy Egg feature."
+  ALL
+}
+
+"A URL pattern where Crazy Egg must not run on a site."
+type SiteBlockRule {
+  "Wildcard URL pattern; `*` matches any characters, and a pattern without `://` matches http and https."
+  pattern: String!
+
+  "What is blocked on matching URLs."
+  mode: SiteBlockRuleMode!
+}
+
+"A URL pattern where Crazy Egg must not run on a site."
+input SiteBlockRuleInput {
+  "Wildcard URL pattern, up to 500 characters without spaces; `*` matches any characters."
+  pattern: String!
+
+  "What is blocked on matching URLs."
+  mode: SiteBlockRuleMode!
+}
+
+"""
+A change to a site's block rules that waits for the acting member's emailed code or link. The
+`CONFIRMATION_REQUIRED` error of `updateSiteBlockRules` carries `id`, `email`, `expiresAt`, `rules` and `changes`
+(headed groups of the removed, added and changed rules, then the complete list) in its extensions.
+"""
+type SiteBlockRuleConfirmation {
+  "Confirmation id for `confirmSiteBlockRules` and `resendSiteBlockRulesConfirmation`."
+  id: String!
+
+  "Site the rules belong to."
+  siteId: Int!
+
+  "Domain of the site."
+  siteName: String
+
+  "Masked address the code and link were sent to, e.g. `jo***@example.com`."
+  email: String!
+
+  "Unix seconds after which the code and link stop working; a resend restarts it."
+  expiresAt: Int!
+
+  "Whether the change can still be confirmed."
+  status: AbTestPublishConfirmationStatus!
+
+  "The complete list of rules the change sets."
+  rules: [SiteBlockRule!]!
 }
 
 "Share-link metadata returned by `sharedUrl`, `sharedUrls`, and share-link mutations."
