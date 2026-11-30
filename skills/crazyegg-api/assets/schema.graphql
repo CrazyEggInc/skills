@@ -12492,6 +12492,9 @@ type AdPerformanceConnectionStatus {
 
   platform: AdPlatformSource!
 
+  "ISO 4217 code of the ad account's currency, in which its spend is imported; null when not stored."
+  currency: String
+
   "Oldest imported data time in Unix seconds; null before available."
   oldestImportedDataAt: Int
 
