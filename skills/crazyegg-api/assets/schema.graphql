@@ -11,7 +11,7 @@ type RootQueryType {
     token: String!
   ): AbTestPublishConfirmation!
 
-  "Validates a targeting URL and resolves its accessible site without creating one. Requires Personalization edit access."
+  "Validates a targeting URL, resolves its accessible site without creating one, and optionally verifies a concrete page. Requires Personalization edit access."
   personalizationCampaignCheckPage(
     "Targeting URL, optionally containing wildcards."
     url: String!
@@ -7587,6 +7587,9 @@ type PersonalizationCampaignPageCheck {
 
   "Validation or site-permission errors; empty when continuing is allowed."
   errors: [String!]!
+
+  "Whether the page could not be verified. Wildcard targets and URLs with blocking errors are not probed."
+  pageVerificationFailed: Boolean!
 }
 
 """
