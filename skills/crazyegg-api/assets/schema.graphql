@@ -899,6 +899,37 @@ type RootQueryType {
   ): SubscriptionUpdatePreview!
 
   """
+  Returns the add-ons sold with a plan price and the tiers a customer can pick for each, without contacting
+  Stripe. Quota add-ons list each quantity with its price per plan interval; the tier marked `default` is
+  included with the plan. A feature add-on has one tier of quantity 1 and only appears for plans that sell
+  it. Requires authentication.
+  """
+  availableAddons(
+    "Stripe plan price ID from `pricingGrid` or `tieredPricingPlans`."
+    planPriceId: String!
+  ): [AvailableAddon!]!
+
+  """
+  Returns the add-on levels the account holds now and the levels its next billing cycle changes them to.
+  Current levels come from the stored subscription; pending levels read the subscription's Stripe schedule.
+  Requires authentication.
+  """
+  subscriptionAddons: SubscriptionAddons!
+
+  """
+  Previews moving onto a plan with the picked add-on levels without applying it. Upgrades of the plan or
+  an add-on are charged now, prorated; downgrades and same-level re-pricing take effect at the end of the
+  cycle, as each component reports. Pass `prorationDate` to `applyPlanSelection`. Requires authentication.
+  """
+  previewPlanSelection(
+    "Stripe plan price ID from `pricingGrid` or `tieredPricingPlans`."
+    planPriceId: String!
+
+    "Picked add-on levels, one per kind; a kind left out keeps its current level, lowered to the highest level the target plan sells."
+    addons: [AddonSelectionInput!]
+  ): SelectionPreview!
+
+  """
   Retrieves the active billing account default card summary from Stripe. Null means no default card or the
   referenced customer or card no longer exists. Use `setDefaultPaymentMethod` to replace it. Requires
   authentication.
@@ -906,14 +937,16 @@ type RootQueryType {
   defaultPaymentMethod: DefaultPaymentMethod
 
   """
-  Returns active tiered plan catalogs with monthly and yearly tiers and companion price IDs, optionally
-  filtered by pricing variant. Plans sort by product name; use a tier price ID for checkout or plan changes
-  and `pricingGrid` for the legacy plan picker. Requires authentication.
+  Returns active tiered plan catalogs with monthly and yearly tiers and companion price IDs. Plans with
+  `plan_t<tier>_<interval>` price keys are returned in tier order with tier 0 last, using the variant's
+  own keys, else the unprefixed ones; with no keys, the legacy `pricing_table` products are returned by
+  product name. Use a tier price ID for checkout or plan changes and `pricingGrid` for the legacy plan
+  picker. Requires authentication.
   """
   tieredPricingPlans(
     """
-    Optional pricing variant such as `a` or `b`; trims whitespace and ignores case. Omit for all variants;
-    plans without a variant remain included.
+    Optional pricing variant such as `a` or `b`; trims whitespace and ignores case. Omit to use the
+    unprefixed plan keys, or every legacy variant when there are none.
     """
     abTest: String
   ): [TieredPricingPlan!]!
@@ -4455,6 +4488,24 @@ type RootMutationType {
   ): UpdateSubscriptionResult
 
   """
+  Moves the subscription onto a plan with the picked add-on levels. Upgrades of the plan or an add-on are
+  charged now, prorated; downgrades and same-level re-pricing are scheduled for the end of the cycle.
+  Returns a checkout URL when the account has no Stripe subscription. A subscription whose first invoice is
+  still unpaid is refused; resume it with `createSubscription` and the same selection. Call
+  `previewPlanSelection` first and confirm any returned client secret. Requires billing change plan access.
+  """
+  applyPlanSelection(
+    "Stripe plan price ID from `pricingGrid` or `tieredPricingPlans`."
+    planPriceId: String!
+
+    "Picked add-on levels, one per kind; a kind left out keeps its current level, lowered to the highest level the target plan sells."
+    addons: [AddonSelectionInput!]
+
+    "Proration time in Unix seconds from `previewPlanSelection.prorationDate`."
+    prorationDate: Int
+  ): UpdateSubscriptionResult
+
+  """
   Starts an in-app Stripe subscription for the plan, or resumes or adjusts the existing one instead of
   creating a second subscription. Contacts Stripe and can create the customer, set `paymentMethodId` as its
   default card, or collect an outstanding invoice. New subscriptions have no trial and are charged
@@ -4467,6 +4518,9 @@ type RootMutationType {
     payment plan ID.
     """
     planPriceId: String!
+
+    "Add-on levels to start the new subscription with."
+    addons: [AddonSelectionInput!]
 
     """
     Stripe payment method ID from the client-side card form. Omit to reuse the customer's default card;
@@ -10511,6 +10565,156 @@ type DefaultPaymentMethod {
   expMonth: Int
 
   expYear: Int
+}
+
+"A quantity of an add-on a customer can pick, priced per plan interval."
+type AddonTier {
+  "Quantity of the add-on, or 1 for a feature add-on."
+  quantity: Int!
+
+  "Price in dollars per plan interval; 0 for what the plan includes."
+  price: Float!
+
+  "True for the highest tier the plan includes for free."
+  default: Boolean!
+}
+
+"An add-on sold with a plan price, returned by `availableAddons`."
+type AvailableAddon {
+  "`heatmaps_addon`, `pageviews_addon`, `recordings_addon`, `responses_addon` or `feature_addon`."
+  kind: String!
+
+  "Display name of the add-on."
+  label: String!
+
+  "Stripe product description of the add-on."
+  description: String
+
+  "Stripe product unit label, the unit a quota add-on's quantity counts; null for feature add-ons."
+  unitLabel: String
+
+  "Stripe product ID of the add-on."
+  productId: String!
+
+  "Stripe price ID of the add-on for this plan price."
+  stripeId: String!
+
+  "Account flag a feature add-on unlocks; null for quota add-ons."
+  featureFlag: String
+
+  "Levels that can be picked, lowest first."
+  tiers: [AddonTier!]!
+}
+
+"An add-on level the account holds, or will hold from `effectiveAt`."
+type AddonLevel {
+  "Add-on kind, as in `availableAddons`."
+  kind: String!
+
+  "Display name of the add-on."
+  label: String!
+
+  "Quota, or 1 and 0 for a feature add-on held or not."
+  quantity: Int!
+
+  "Price in dollars per plan interval; null when unknown."
+  price: Float
+
+  "When a pending level takes effect, in Unix seconds; null for current levels."
+  effectiveAt: Int
+}
+
+"Add-on levels returned by `subscriptionAddons`."
+type SubscriptionAddons {
+  "Stripe price ID of the plan the account is billed for; null without a Stripe subscription."
+  planPriceId: String
+
+  "The plan line of the subscription; null without a Stripe subscription."
+  plan: SubscriptionPlanLine
+
+  "Levels the account holds now."
+  current: [AddonLevel!]!
+
+  "Levels the next billing cycle changes to."
+  pending: [AddonLevel!]!
+
+  "Stripe price ID of the plan the next schedule phase moves to; null when the plan stays."
+  pendingPlanPriceId: String
+
+  "The next invoice Stripe will send; null when it cannot be previewed."
+  nextInvoice: NextInvoice
+}
+
+"The plan line of a subscription."
+type SubscriptionPlanLine {
+  "Display name of the plan."
+  label: String!
+
+  "Price in dollars per plan interval."
+  price: Float!
+}
+
+"The next invoice of a subscription."
+type NextInvoice {
+  "Amount due in minor units of `currency`."
+  amountDue: Int
+
+  "Three-letter ISO currency code, lowercase."
+  currency: String
+
+  "When it is billed, in Unix seconds."
+  date: Int
+}
+
+"One component of a plan selection: the plan or one add-on."
+type SelectionComponent {
+  "`plan` or an add-on kind."
+  kind: String!
+
+  "Display name of the plan or add-on."
+  label: String!
+
+  "Current plan name or add-on quantity."
+  from: String!
+
+  "Picked plan name or add-on quantity."
+  to: String!
+
+  "`now`, `cycle_end`, or `none` when the component does not change."
+  effective: String!
+
+  "When the component changes, in Unix seconds; null when it does not."
+  effectiveAt: Int
+}
+
+"Cost and timing preview returned by `previewPlanSelection`."
+type SelectionPreview {
+  "Amount due now in minor units of `currency`; null when checkout must supply the price."
+  amountDueNow: Int
+
+  "Three-letter ISO currency code, lowercase."
+  currency: String
+
+  "Proration time in Unix seconds; pass it to `applyPlanSelection.prorationDate` when present."
+  prorationDate: Int
+
+  "True when the selection must be paid through checkout."
+  requiresCheckout: Boolean!
+
+  "True when applying the selection ends the trial and charges the full price now."
+  endsTrial: Boolean!
+
+  "The plan and each add-on, with when each changes."
+  components: [SelectionComponent!]!
+}
+
+"An add-on level picked next to a plan."
+input AddonSelectionInput {
+  "Add-on kind from `availableAddons`."
+  kind: String!
+
+  "A tier quantity from `availableAddons`, or 1 and 0 to keep or drop a feature add-on."
+  quantity: Int!
 }
 
 "Cost and timing preview returned by `previewSubscriptionUpdate` before a plan change is applied."
