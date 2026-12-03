@@ -1876,11 +1876,11 @@ type RootQueryType {
     site: Int!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -1909,11 +1909,11 @@ type RootQueryType {
     groupBy: RecordingGroupBy!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -1941,11 +1941,11 @@ type RootQueryType {
     site: Int!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -1972,11 +1972,11 @@ type RootQueryType {
     group: String!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -2007,11 +2007,11 @@ type RootQueryType {
     group: String!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -2030,11 +2030,11 @@ type RootQueryType {
     group: String!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -2050,11 +2050,11 @@ type RootQueryType {
     site: Int!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -2079,8 +2079,9 @@ type RootQueryType {
   Returns a JSON-encoded object `{"version":2,"definitions":[...]}`, the authoritative criteria catalog for recordings
   `filters`. Each definition gives its `criteria` key, `use_comparison` and `allowed_comparisons`,
   `use_multiple_values` (send `values` instead of `value`), `multiple_values_options`, `compose_value` (`value` is an
-  object keyed by field name), and `fields` with types, options, and validations. Requires recordings view access;
-  shared-link sessions are allowed.
+  object keyed by field name), and `fields` with types, options, validations, and `params` (the `date_range` field's
+  `params.value_format` gives its accepted value shapes). Requires recordings view access; shared-link sessions are
+  allowed.
   """
   recordingsCriteriaDefinition(
     """
@@ -2129,11 +2130,11 @@ type RootQueryType {
     version: Int
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -2166,11 +2167,11 @@ type RootQueryType {
     siteId: Int!
 
     """
-    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is
-    uppercase `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`,
-    `comparison` only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required).
-    Call `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form
-    reference. Example:
+    JSON-encoded string. Envelope: `{"version":2,"operator":"AND","conditions":[...]}`, where `operator` is uppercase
+    `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
+    only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
+    `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
+    A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Example:
     {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
     """
     filters: String!
@@ -15114,7 +15115,7 @@ input PlaylistParams {
   `AND` or `OR` and `conditions` is a non-empty list of nested groups or leaves. A leaf has `criteria`, `comparison`
   only when the criterion takes one, and `value` or `values` (plus `multiple_values` where required). Call
   `recordingsCriteriaDefinition` for the criteria catalog; the `recordings-filter` skill is the long-form reference.
-  Required on create and update. Example:
+  A date_range value must be a preset like {"special":"last 7 days"} (special is one of "today", "yesterday", "recent", "last 7 days", "last 30 days", "this month", "last month") or a custom range like {"start_date":1764633600,"end_date":1764720000} in integer Unix seconds (UTC), start inclusive, end exclusive; calendar date strings are rejected. Required on create and update. Example:
   {"version":2,"operator":"AND","conditions":[{"criteria":"date_range","value":{"special":"last 30 days"}}]}
   """
   filter: String
