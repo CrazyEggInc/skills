@@ -15399,7 +15399,7 @@ input GoalTriggerInput {
   "Optional trigger name. Must be at most 20 characters."
   name: String
 
-  "Fallback trigger label stored as given; the web app sends `Trigger 1`, `Trigger 2`, and so on."
+  "Fallback trigger label. Must be at most 20 characters. The web app sends `Trigger 1`, `Trigger 2`, and so on."
   autoName: String
 
   """
