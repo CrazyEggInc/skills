@@ -5,6 +5,12 @@ schema {
 }
 
 type RootQueryType {
+  """
+  Whether the current user and account qualify for the Personalization announcement before checking
+  the user's seen preference.
+  """
+  personalizationAnnouncementEligible: Boolean!
+
   "Reads the campaign confirmation behind an emailed link without publishing anything. Only the requesting member can read it. Requires Personalization edit access."
   personalizationCampaignPublishConfirmation(
     "Token from the campaign confirmation email."
