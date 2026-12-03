@@ -10641,7 +10641,7 @@ type SubscriptionAddons {
   "Stripe price ID of the plan the next schedule phase moves to; null when the plan stays."
   pendingPlanPriceId: String
 
-  "The next invoice Stripe will send; null when it cannot be previewed."
+  "The next invoice Stripe will send; null when there is none or it cannot be previewed."
   nextInvoice: NextInvoice
 }
 
