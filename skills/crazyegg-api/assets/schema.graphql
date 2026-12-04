@@ -3899,10 +3899,11 @@ type RootMutationType {
   ): AbTestCheckPageResult!
 
   """
-  Creates a DRAFT test; start it with `abTestPublish`. Runs the `abTestCheckPage` page check, which can create a
-  missing site for the URL's domain, and requires `devices` to match the audience. The first variant becomes the
-  control, `patchStrategy` defaults to `async`, and screenshots of every variant are queued after saving. Use
-  `abTestsCreate` for several tests. Requires A/B testing create access.
+  Creates a DRAFT test; start it with `abTestPublish`. Validates `siteId` (and optional `goalId`) against the
+  account's accessible sites and the page URL's domain—call `abTestCheckPage` first to resolve or create a missing
+  site—and requires `devices` to match the audience. The first variant becomes the control, `patchStrategy` defaults
+  to `async`, and screenshots of every variant are queued after saving. Use `abTestsCreate` for several tests.
+  Requires A/B testing create access.
   """
   abTestCreate(
     "Settings for a new draft; name and a nonempty device set matching the effective audience are required."
@@ -3910,10 +3911,11 @@ type RootMutationType {
   ): AbTest!
 
   """
-  Replaces the settings and saved `draft` of a DRAFT test; other statuses return an error and change nothing. Re-runs
-  the page check, which can create a missing site, checks `devices` against the audience, and queues fresh screenshots
-  of every variant. `variants` and `notes` in the input are not applied to the test; use the variant mutations and
-  `abTestUpdateNotes`. Use `abTestUpdateDraft` to save wizard progress only. Requires A/B testing edit access.
+  Replaces the settings and saved `draft` of a DRAFT test; other statuses return an error and change nothing.
+  Validates `siteId` (and optional `goalId`) against the account's accessible sites and the page URL's domain, checks
+  `devices` against the audience, and queues fresh screenshots of every variant. `variants` and `notes` in the input
+  are not applied to the test; use the variant mutations and `abTestUpdateNotes`. Use `abTestUpdateDraft` to save
+  wizard progress only. Requires A/B testing edit access.
   """
   abTestUpdate(
     "Test id from `abTestList`, `abTestRefList`, or `abTestCreate`."
