@@ -906,9 +906,9 @@ type RootQueryType {
 
   """
   Returns the add-ons sold with a plan price and the tiers a customer can pick for each, without contacting
-  Stripe. Quota add-ons list each quantity with its price per plan interval; the tier marked `default` is
-  included with the plan. A feature add-on has one tier of quantity 1 and only appears for plans that sell
-  it. Requires authentication.
+  Stripe. Quota add-ons list each quantity added on top of the plan's quota with its price per plan interval;
+  a tier marked `unlimited` makes that quota unlimited. A feature add-on has one tier of quantity 1 and only
+  appears for plans that sell it. Requires authentication.
   """
   availableAddons(
     "Stripe plan price ID from `pricingGrid` or `tieredPricingPlans`."
@@ -10578,14 +10578,14 @@ type DefaultPaymentMethod {
 
 "A quantity of an add-on a customer can pick, priced per plan interval."
 type AddonTier {
-  "Quantity of the add-on, or 1 for a feature add-on."
+  "Quantity added to the plan's quota, or 1 for a feature add-on."
   quantity: Int!
 
-  "Price in dollars per plan interval; 0 for what the plan includes."
+  "Price in dollars per plan interval."
   price: Float!
 
-  "True for the highest tier the plan includes for free."
-  default: Boolean!
+  "True when the quantity makes the quota unlimited."
+  unlimited: Boolean!
 }
 
 "An add-on sold with a plan price, returned by `availableAddons`."
@@ -10623,7 +10623,7 @@ type AddonLevel {
   "Display name of the add-on."
   label: String!
 
-  "Quota, or 1 and 0 for a feature add-on held or not."
+  "Quantity added to the plan's quota (0 for none), or 1 and 0 for a feature add-on held or not."
   quantity: Int!
 
   "Price in dollars per plan interval; null when unknown."
