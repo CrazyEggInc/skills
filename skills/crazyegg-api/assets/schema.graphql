@@ -1357,18 +1357,18 @@ type RootQueryType {
     "Site ID from `sites`; every goal step must belong to this site."
     siteId: Int!
 
-    "Inclusive conversion-window start in Unix seconds, interpreted in UTC."
+    "Inclusive conversion-window start in Unix seconds (UTC), earlier than `endAt` and within 1100 days of `endAt`."
     startAt: Int!
 
-    "Inclusive conversion-window end in Unix seconds, interpreted in UTC."
+    "Inclusive conversion-window end in Unix seconds (UTC), later than `startAt` and within 1100 days of `startAt`."
     endAt: Int!
 
     "Bucket size for `timeUnitResults`: `DAY`, `WEEK` (starting Monday), or `MONTH`."
     timeUnit: TimeUnit!
 
     """
-    Ordered steps: an optional leading `VISIT` step without `id`, followed by `GOAL` steps with IDs from
-    `goalRefList`. URL matching comes from each goal's triggers, not from this input.
+    Ordered steps (1 to 10 total, including an optional leading `VISIT` step without `id`), followed by `GOAL`
+    steps with IDs from `goalRefList`. URL matching comes from each goal's triggers, not from this input.
     """
     steps: [FunnelStep!]!
   ): FunnelQueryResult!
@@ -4886,8 +4886,8 @@ type RootMutationType {
     visitStep: Boolean!
 
     """
-    Ordered goal IDs from `goalRefList`, all accessible and belonging to `siteId`; matching uses the goals'
-    configured triggers.
+    Ordered goal IDs from `goalRefList`, all accessible and belonging to `siteId` (at most 10 total steps
+    including `visitStep`); matching uses the goals' configured triggers.
     """
     goalSteps: [Int]!
   ): Funnel!
@@ -4911,8 +4911,8 @@ type RootMutationType {
     visitStep: Boolean!
 
     """
-    Ordered goal IDs from `goalRefList`, all accessible and belonging to `siteId`; matching uses the goals'
-    configured triggers.
+    Ordered goal IDs from `goalRefList`, all accessible and belonging to `siteId` (at most 10 total steps
+    including `visitStep`); matching uses the goals' configured triggers.
     """
     goalSteps: [Int]!
   ): Funnel!
