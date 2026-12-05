@@ -10696,6 +10696,21 @@ type SelectionComponent {
   effectiveAt: Int
 }
 
+"What one product contributes to the amount due now."
+type SelectionChargeLine {
+  "Stripe product ID of the plan or add-on."
+  productId: String
+
+  "Stripe product name."
+  label: String!
+
+  "Quantity billed, such as the extra heatmaps of a quota add-on."
+  quantity: Int!
+
+  "Net amount in minor units of the preview currency, before tax and discounts."
+  amount: Int!
+}
+
 "Cost and timing preview returned by `previewPlanSelection`."
 type SelectionPreview {
   "Amount due now in minor units of `currency`; null when checkout must supply the price."
@@ -10715,6 +10730,9 @@ type SelectionPreview {
 
   "The plan and each add-on, with when each changes."
   components: [SelectionComponent!]!
+
+  "What each product contributes to `amountDueNow`, largest first; empty when nothing is due."
+  lines: [SelectionChargeLine!]!
 }
 
 "An add-on level picked next to a plan."
