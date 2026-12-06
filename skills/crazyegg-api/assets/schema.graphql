@@ -10626,8 +10626,11 @@ type AddonLevel {
   "Quantity added to the plan's quota (0 for none), or 1 and 0 for a feature add-on held or not."
   quantity: Int!
 
-  "Price in dollars per plan interval; null when unknown."
+  "Price in dollars per `interval`, or per plan interval when that is null; null when unknown."
   price: Float
+
+  "Billing interval of the held price, `month` or `year`; null when not held or unknown."
+  interval: String
 
   "When a pending level takes effect, in Unix seconds; null for current levels."
   effectiveAt: Int
