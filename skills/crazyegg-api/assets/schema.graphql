@@ -2450,7 +2450,13 @@ type RootQueryType {
   first. Use after `exportSnapshots` to find download URLs; the combined list is unpaginated and is not
   globally date-sorted. Requires snapshot view access.
   """
-  snapshotExports: [SnapshotExport]
+  snapshotExports(
+    """
+    Whether to list completed download entries; `false` returns only active or failed requests and is the
+    cheap choice for polling export status.
+    """
+    includeCompleted: Boolean!
+  ): [SnapshotExport]
 
   """
   Returns one accessible snapshot with derived status and permissions; null means no accessible, undeleted
