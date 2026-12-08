@@ -3440,6 +3440,12 @@ type RootMutationType {
     example `{"beginTime":1790000000,"endTime":1790600000}`. Omit it to export all data.
     """
     filter: String
+
+    """
+    How the `LIST` CSV export groups alternate clicked element names on v14+ snapshots; omission
+    defaults to `GROUPED`.
+    """
+    listGrouping: SnapshotExportListGrouping
   ): Affected
 
   """
@@ -14566,6 +14572,18 @@ enum SnapshotExportView {
 
   "JSON export, for structured report data with JSON export access."
   AI
+}
+
+"Element-name grouping mode for `list.csv` in `exportSnapshots` on v14+ snapshots."
+enum SnapshotExportListGrouping {
+  "One row per element, combining clicks across all clicked names."
+  GROUPED
+
+  """
+  Breaks clicks down by each clicked element name with two-space-indented `aka:` rows (`  aka: `)
+  and separate per-name clicks.
+  """
+  UNIQUE
 }
 
 "Batch creation result from `createSnapshots`, containing created IDs and names or validation errors."
