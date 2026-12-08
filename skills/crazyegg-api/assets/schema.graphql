@@ -14166,7 +14166,7 @@ type AbTestGoal {
 
   name: String
 
-  "Stored generated goal name; null when it is unset or omitted from the selected-goal response."
+  "Stored generated goal name; null when it is unset."
   autoName: String
 
   "Whether the linked goal has been deleted."
