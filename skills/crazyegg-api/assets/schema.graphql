@@ -2639,6 +2639,21 @@ type RootQueryType {
     filters: [TrafficAnalysisUrlsQuery!]
   ): [TrafficAnalysisUrlsResult!]!
 
+  "Lists saved audiences for a site, most recently modified first by default. Requires audience view access."
+  audienceList(
+    "Site id from the `sites` query."
+    siteId: Int!
+
+    "Filter by whether the audience is attached to resources."
+    status: AudienceUsageStatus!
+
+    "Case-insensitive text to match in the audience name or stored targeting definition."
+    search: String
+
+    "Sort by name, last modification time, or the number of accessible resources."
+    order: AudienceListOrder!
+  ): [SavedAudience!]!
+
   """
   Returns the Audience definition contract: the fixed JSON envelope, every supported criterion with its comparisons
   and value rules, the criteria this account may use, and a valid example. Call it before writing an audience
@@ -2809,6 +2824,48 @@ type RootMutationType {
     "Draft configuration to save."
     args: PersonalizationCampaignUpdateDraftInput!
   ): PersonalizationCampaign!
+
+  "Renames an explicitly saved audience. Requires audience edit access."
+  audienceRename(
+    "Audience UUID from `audienceList`."
+    id: ID!
+
+    "ID of a site the audience belongs to."
+    siteId: Int!
+
+    "Nonblank display name up to 255 characters."
+    name: String!
+  ): AudienceRenameResult!
+
+  """
+  Copies a saved audience's definition into a new audience for the selected site with no linked resources.
+  Requires audience edit access.
+  """
+  audienceDuplicate(
+    "Source audience UUID from `audienceList`."
+    id: ID!
+
+    "ID of a site the source audience belongs to."
+    siteId: Int!
+  ): SavedAudience!
+
+  "Deletes an unused saved audience. Requires audience edit access."
+  audienceDelete(
+    "Audience UUID from `audienceList`."
+    id: ID!
+
+    "ID of a site the audience belongs to."
+    siteId: Int!
+  ): ID!
+
+  "Deletes up to 250 saved audiences together if every audience is unused. Requires audience edit access."
+  audiencesDelete(
+    "A list of 1 to 250 audience UUIDs from `audienceList`."
+    ids: [ID!]!
+
+    "ID of a site all selected audiences belong to."
+    siteId: Int!
+  ): [ID!]!
 
   """
   Records one to four views or clicks of guided task recommendations for the caller and returns how many were
@@ -5147,6 +5204,93 @@ enum TechRecommendationIssue {
 
   "Page analysis is still pending without enough data"
   NOT_ENOUGH_INFO_YET
+}
+
+"Usage filter for saved audiences."
+enum AudienceUsageStatus {
+  "Include every matching audience."
+  ALL
+
+  "Include audiences attached to at least one accessible resource."
+  ACTIVE
+
+  "Include audiences with no accessible resource attachments."
+  INACTIVE
+}
+
+"""
+Saved audience ordering. Equal names or usage counts are ordered by most recent modification.
+Audience ID breaks any remaining ties.
+"""
+input AudienceListOrder {
+  "Sort key; defaults to UPDATED_AT."
+  field: AudienceListSortField!
+
+  "Sort direction; defaults to DESC."
+  sort: SortOrder!
+}
+
+"Available sort keys for `audienceList`."
+enum AudienceListSortField {
+  "Audience name, ignoring case."
+  NAME
+
+  "Last modification time, falling back to creation time."
+  UPDATED_AT
+
+  "Number of distinct accessible resources using the audience."
+  USAGE_COUNT
+}
+
+"An explicitly saved audience and the resources that use it."
+type SavedAudience {
+  "Saved audience UUID."
+  id: ID!
+
+  "Display name of the audience."
+  name: String!
+
+  "Targeting definition from `audienceDefinitionContract`."
+  definition: JSON!
+
+  "Last modification time in Unix seconds, using creation time if the audience was never updated."
+  updatedAt: Int!
+
+  "Accessible resources that use the audience, with each resource listed once."
+  resources: [AudienceResource!]!
+
+  "Number of distinct resources in `resources`."
+  usageCount: Int!
+
+  "Whether the audience has no attachments and can be deleted from the dashboard."
+  canDelete: Boolean!
+}
+
+"A resource that uses a saved audience."
+type AudienceResource {
+  "Type of the attached resource."
+  type: AudienceResourceType!
+
+  "Id of the attached resource."
+  id: ID!
+
+  "Display name of the attached resource."
+  name: String!
+}
+
+"Resource types shown as uses of a saved audience."
+enum AudienceResourceType {
+  "A/B test."
+  AB_TEST
+
+  "Personalization campaign with an attached experience set."
+  PERSONALIZATION
+
+  "Survey."
+  SURVEY
+
+  "Call to action."
+  CTA
 }
 
 "Registered custom property returned by `userProperties`, used in `custom_property` audience conditions."
@@ -15719,6 +15863,15 @@ type UpdateSubscriptionResult {
 
   "Reserved Unix-seconds timestamp; currently always null, including scheduled changes."
   scheduledAt: Int
+}
+
+"The saved audience and its updated name."
+type AudienceRenameResult {
+  "Saved audience UUID."
+  id: ID!
+
+  "Updated display name."
+  name: String!
 }
 
 "Authorization redirect returned by either Meta or Reddit connection initialization."
