@@ -2078,10 +2078,11 @@ type RootQueryType {
   """
   Returns a JSON-encoded object `{"version":2,"definitions":[...]}`, the authoritative criteria catalog for recordings
   `filters`. Each definition gives its `criteria` key, `use_comparison` and `allowed_comparisons`,
-  `use_multiple_values` (send `values` instead of `value`), `multiple_values_options`, `compose_value` (`value` is an
-  object keyed by field name), and `fields` with types, options, validations, and `params` (the `date_range` field's
-  `params.value_format` gives its accepted value shapes). Requires recordings view access; shared-link sessions are
-  allowed.
+  `use_multiple_values` (send `values` instead of `value`), `multiple_values_options` (the connectors a condition may
+  send as `multiple_values`; when null, omit `multiple_values`), `multiple_values_required` (whether
+  `multiple_values` must be sent), `compose_value` (`value` is an object keyed by field name), and `fields` with
+  types, options, validations, and `params` (the `date_range` field's `params.value_format` gives its accepted value
+  shapes). Requires recordings view access; shared-link sessions are allowed.
   """
   recordingsCriteriaDefinition(
     """
