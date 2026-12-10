@@ -3149,14 +3149,23 @@ type RootMutationType {
 
   """
   Creates or updates recording targeting, masking, and sampling settings for an editable site and returns the
-  saved configuration. Marks recording ratios for recalculation and requests a tracking script refresh. Use
-  setSiteRecording to toggle recording itself. Requires recordings settings access.
+  saved configuration. Omitted arguments keep their configured values. Marks recording ratios for recalculation
+  and requests a tracking script refresh. Use setSiteRecording to toggle recording itself. Requires recordings
+  settings access.
+
+  Read the site's `sessionRecording` and `recordingSettings` first. While `pageTargetingEnabled` is false, every
+  page that is not blocked is eligible for recording, so recording a page needs no change here; if
+  `sessionRecording` is false, turn recording on with setSiteRecording. Set `pageTargetingEnabled` to true only
+  when the user asks to record nothing but specific pages.
   """
   setRecordingSettings(
     "Site ID from `sites`; required even though the schema marks it optional."
     siteId: Int
 
-    "True records only pages matching `urlMatchingRules`; false records all pages not blocked."
+    """
+    True records only pages matching `urlMatchingRules` and stops recording every other page; false makes every
+    page not blocked eligible for recording.
+    """
     pageTargetingEnabled: Boolean
 
     """
@@ -3168,7 +3177,7 @@ type RootMutationType {
     """
     JSON-encoded string. Pages to record when `pageTargetingEnabled` is true, as `{"rules":[...]}`. Each rule
     has `u`, a full URL, or a pattern using `*` with `"o":"*"`; legacy `o` values `r` and `h` are converted
-    on read. Null clears the list.
+    on read. Replaces the saved list, so include the existing rules when adding a page. Null clears the list.
     Example: {"rules":[{"u":"https://example.com/pricing"},{"u":"example.com/blog/*","o":"*"}]}
     """
     urlMatchingRules: String
