@@ -14,7 +14,7 @@ This repo currently ships three skills:
 
 | Skill                     | Purpose                                                                      | Bundled Resources                                     |
 | ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `crazyegg-api`            | Inspect the Crazy Egg GraphQL schema and run authenticated GraphQL requests. | Schema snapshots, `scripts/crazyegg.sh`               |
+| `crazyegg-api`            | Inspect the Crazy Egg GraphQL schema and run authenticated GraphQL requests. | `scripts/crazyegg.sh`                                 |
 | `crazyegg-script-install` | Add the Crazy Egg tracking script to a website or frontend codebase.         | Install guidance reference                            |
 | `crazyegg-signup`         | Drive the browser-owned Crazy Egg signup flow from known user details.       | URL builder script, API and implementation references |
 
@@ -26,7 +26,6 @@ Each skill lives in its own directory under `skills/`:
 skills/
   <skill-name>/
     SKILL.md
-    assets/
     references/
     scripts/
 ```
@@ -34,7 +33,6 @@ skills/
 - `SKILL.md` contains the skill definition, defaults, workflow, and guidance.
 - `scripts/` contains helper scripts an agent can run directly.
 - `references/` contains deeper implementation notes or operational guidance.
-- `assets/` contains bundled data files such as schema snapshots.
 
 ## Formatting And Checks
 
@@ -57,7 +55,8 @@ Use this skill when an agent needs to inspect Crazy Egg's public GraphQL schema 
 - Starts live access by checking PAT status before asking the user to run queries.
 - If no PAT is available, asks whether the user already has a Crazy Egg account before branching to signup.
 - Uses `crazyegg-signup` to guide signup, then asks for the PAT and can save it locally for reuse.
-- Starts from bundled schema snapshots before making live requests.
+- Downloads the public JSON and SDL from [the API docs](https://platform-api-docs.crazyegg.com) on first lookup. Requires Bash, curl, jq, ripgrep and either `sha256sum` or `shasum`. No PAT is needed for schema lookups.
+- Verifies both hashes before caching the pair under `$CRAZYEGG_CONFIG_DIR/cache/` (by default `~/.config/crazyegg/cache/` or under `$XDG_CONFIG_HOME`). After 24 hours, a failed refresh warns and uses the last verified pair.
 - Includes `skills/crazyegg-api/scripts/crazyegg.sh` for schema lookup, PAT management, and `gql` requests.
 - Live requests use `CRAZYEGG_PAT` or a saved PAT file at `~/.config/crazyegg/pat`.
 

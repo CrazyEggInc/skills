@@ -2,10 +2,7 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-SCHEMA_GRAPHQL="$SKILL_DIR/assets/schema.graphql"
-SCHEMA_JSON="$SKILL_DIR/assets/schema.json"
+SCHEMA_JSON=""
 CRAZYEGG_GQL_URL="${CRAZYEGG_GQL_URL:-https://api.crazyegg.com/api}"
 CRAZYEGG_CONFIG_DIR="${CRAZYEGG_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/crazyegg}"
 CRAZYEGG_PAT_FILE="${CRAZYEGG_PAT_FILE:-$CRAZYEGG_CONFIG_DIR/pat}"
@@ -69,9 +66,77 @@ need_cmd() {
 	command -v "$1" >/dev/null 2>&1 || die "missing required command: $1; $(install_hint "$1")"
 }
 
+schema_hash() {
+	if command -v sha256sum >/dev/null 2>&1; then
+		sha256sum <"$1" | cut -d' ' -f1
+	else
+		shasum -a 256 <"$1" | cut -d' ' -f1
+	fi
+}
+
+valid_schema() {
+	local info="$1/build-info.json" json_hash sdl_hash
+	json_hash="$(schema_hash "$1/schema.json")" || return 1
+	sdl_hash="$(schema_hash "$1/schema.graphql")" || return 1
+	jq -se --arg json "$json_hash" --arg sdl "$sdl_hash" '
+		length == 1 and (.[0] |
+			.sourceDirty == false and
+			(.sourceRevision | test("^[a-f0-9]{40}$")) and
+			(.schemaRevision | test("^[a-f0-9]{40}$")) and
+			.schemaJsonSha256 == $json and .schemaSha256 == $sdl)
+	' "$info" >/dev/null &&
+		jq -se 'length == 1 and (.[0].data.__schema.types | type == "array" and length > 0)' "$1/schema.json" >/dev/null &&
+		grep -Eq '^type RootQueryType[[:space:]]*\{' "$1/schema.graphql"
+}
+
+download_schema() {
+	local dir="$1" file status limit
+	for file in build-info.json schema.json schema.graphql; do
+		limit=8388608
+		if [[ "$file" == build-info.json ]]; then limit=65536; fi
+		status="$(curl -q --silent --show-error --fail --connect-timeout 5 --max-time 15 \
+			--max-filesize "$limit" --write-out '%{http_code}' --output "$dir/$file" \
+			"https://platform-api-docs.crazyegg.com/$file")" || return 1
+		[[ "$status" == 200 && $(wc -c <"$dir/$file") -le $limit ]] || return 1
+	done
+	valid_schema "$dir"
+}
+
+read_schema_cache() {
+	local dir="$1"
+	cp "$2" "$dir/pair.json" &&
+		jq -j '.info' "$dir/pair.json" >"$dir/build-info.json" &&
+		jq -j '.json' "$dir/pair.json" >"$dir/schema.json" &&
+		jq -j '.sdl' "$dir/pair.json" >"$dir/schema.graphql" &&
+		valid_schema "$dir"
+}
+
 require_schema() {
-	[[ -f "$SCHEMA_GRAPHQL" ]] || die "missing schema file: $SCHEMA_GRAPHQL"
-	[[ -f "$SCHEMA_JSON" ]] || die "missing schema file: $SCHEMA_JSON"
+	[[ -z "${SCHEMA_JSON:-}" ]] || return 0
+	need_cmd jq
+	if ! command -v sha256sum >/dev/null 2>&1; then need_cmd shasum; fi
+
+	umask 077
+	local cache="$CRAZYEGG_CONFIG_DIR/cache" pair dir
+	mkdir -p "$cache"
+	chmod 700 "$cache"
+	pair="$cache/schema-pair.json"
+	schema_tmp="$(mktemp -d "$cache/.schema.XXXXXXXX")"
+	trap 'rm -rf "$schema_tmp"' EXIT
+	dir="$schema_tmp"
+	if [[ ! -f "$pair" || -z "$(find "$pair" -mmin -1440 -print)" ]] || ! read_schema_cache "$dir" "$pair" 2>/dev/null; then
+		if download_schema "$dir"; then
+			jq -cn --rawfile info "$dir/build-info.json" --rawfile json "$dir/schema.json" \
+				--rawfile sdl "$dir/schema.graphql" '{info:$info,json:$json,sdl:$sdl}' >"$dir/pair.json"
+			mv -f "$dir/pair.json" "$pair"
+		elif [[ -f "$pair" ]] && read_schema_cache "$dir" "$pair" 2>/dev/null; then
+			echo "warning: schema refresh failed, using a stale verified schema" >&2
+		else
+			die "cannot download a verified schema and no valid cache is available"
+		fi
+	fi
+	SCHEMA_JSON="$dir/schema.json"
+	SCHEMA_GRAPHQL="$dir/schema.graphql"
 }
 
 validate_pat() {
@@ -185,16 +250,17 @@ Usage:
 Commands:
   pat-status       Show whether a PAT is available from env or saved config
   pat-save         Save a PAT to the local config file with owner-only perms
-  schema-summary   Show root type names and schema counts from assets/schema.json
+  schema-summary   Show root type names and schema counts from the verified schema
   root             Show one root type using the local schema JSON
   type             Show one type definition from the local schema JSON
   field            Find a field across all object/interface types
-  search           Grep assets/schema.graphql for fast text lookup
+  search           Search the cached SDL for fast text lookup
   gql              Execute a GraphQL request against \$CRAZYEGG_GQL_URL
 
 Environment:
   CRAZYEGG_PAT     Optional override for gql. Get it from https://auth.app.crazyegg.com/settings
   CRAZYEGG_GQL_URL Optional. Defaults to https://api.crazyegg.com/api
+  CRAZYEGG_CONFIG_DIR Optional. Stores the 24-hour schema cache and saved PAT
   CRAZYEGG_PAT_FILE Optional. Defaults to \$XDG_CONFIG_HOME/crazyegg/pat or ~/.config/crazyegg/pat
 
 Examples:
@@ -357,7 +423,7 @@ search_schema() {
 	local pattern="${1:-}"
 	[[ -n "$pattern" ]] || die "search requires a pattern"
 
-	rg -n -i --context 2 --color never "$pattern" "$SCHEMA_GRAPHQL"
+	rg -n -i --context 2 --color never -- "$pattern" "$SCHEMA_GRAPHQL"
 }
 
 gql() {
